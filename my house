@@ -1,0 +1,90 @@
+import javax.swing.*;
+import java.awt.*;
+
+public class MyHouse extends JPanel {
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        // 1. 天空與草地 (使用 fillRect)
+        g.setColor(new Color(135, 206, 235)); // 天藍色
+        g.fillRect(0, 0, 500, 320);          // 上半部天空
+        g.setColor(new Color(76, 175, 80));  // 綠色
+        g.fillRect(0, 320, 500, 80);         // 下半部草地
+
+        // 2. 太陽 (使用 fillOval + for 迴圈搭配 Math.cos / Math.sin 畫 drawLine 光芒)
+        int sunCenterX = 420;
+        int sunCenterY = 80;
+        int sunRadius = 40;
+        g.setColor(Color.YELLOW);
+        g.fillOval(sunCenterX - sunRadius, sunCenterY - sunRadius, sunRadius * 2, sunRadius * 2);
+
+        // 畫 8 條光芒
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.toRadians(i * 45); // 360 / 8 = 45度
+            int x1 = sunCenterX + (int) (Math.cos(angle) * (sunRadius + 10));
+            int y1 = sunCenterY + (int) (Math.sin(angle) * (sunRadius + 10));
+            int x2 = sunCenterX + (int) (Math.cos(angle) * (sunRadius + 25));
+            int y2 = sunCenterY + (int) (Math.sin(angle) * (sunRadius + 25));
+            g.drawLine(x1, y1, x2, y2);
+        }
+
+        // 3. 雲朵 (至少 3 個重疊的白色 fillOval)
+        g.setColor(Color.WHITE);
+        g.fillOval(60, 60, 80, 50);
+        g.fillOval(100, 40, 80, 60);
+        g.fillOval(140, 60, 80, 50);
+
+        // 4. 房屋主體 (使用 fillRect + drawRect)
+        g.setColor(new Color(255, 228, 181)); // 米黃色牆壁
+        g.fillRect(150, 200, 200, 150);
+        g.setColor(Color.BLACK);              // 黑色外框
+        g.drawRect(150, 200, 200, 150);
+
+        // 5. 屋頂 (只能用 3 條 drawLine 畫三角形)
+        g.setColor(Color.RED);
+        g.drawLine(130, 200, 370, 200); // 底邊
+        g.drawLine(130, 200, 250, 100); // 左斜邊
+        g.drawLine(370, 200, 250, 100); // 右斜邊
+
+        // 6. 門 (使用 fillRoundRect，門把用小的 fillOval)
+        g.setColor(new Color(139, 69, 19)); // 棕色門
+        g.fillRoundRect(225, 270, 50, 80, 15, 15);
+        g.setColor(Color.YELLOW);           // 門把
+        g.fillOval(262, 310, 8, 8);
+
+        // 7. 窗戶 (至少 2 扇，使用 fillRect + drawRect，並用 drawLine 畫十字窗框)
+        // 左窗
+        drawWindow(g, 170, 230, 50, 50);
+        // 右窗
+        drawWindow(g, 280, 230, 50, 50);
+
+        // 8. 簽名 (使用 drawString)
+        g.setColor(Color.BLACK);
+        g.drawString("A1143343 周雯瑩", 15, 385);
+    }
+
+    // 抽取出來的輔助方法：畫窗戶（讓程式碼更簡潔）
+    private void drawWindow(Graphics g, int x, int y, int w, int h) {
+        g.setColor(Color.WHITE);
+        g.fillRect(x, y, w, h);
+        g.setColor(Color.BLACK);
+        g.drawRect(x, y, w, h);
+        g.drawLine(x + w / 2, y, x + w / 2, y + h); // 垂直線
+        g.drawLine(x, y + h / 2, x + w, y + h / 2); // 水平線
+    }
+
+    // 主程式進入點：建立 500x400 的視窗
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("我的小房子");
+        MyHouse panel = new MyHouse();
+        panel.setPreferredSize(new Dimension(500, 400)); // 確保畫布本身是 500x400
+
+        frame.add(panel);
+        frame.pack(); // 依據畫布大小自動調整視窗外框
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null); // 視窗置中
+        frame.setVisible(true);
+    }
+}
